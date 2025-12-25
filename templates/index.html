@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Prediksi Kategori Harga Mobil</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050915;
+            --surface: rgba(15, 23, 42, 0.65);
+            --card: rgba(17, 24, 39, 0.75);
+            --accent: #10b981;
+            --accent2: #22d3ee;
+            --text: #e5e7eb;
+            --muted: #94a3b8;
+            --border: #1f2937;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 20% 20%, #0b1430 0%, #050915 50%, #04060f 100%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        a { color: var(--accent); text-decoration: none; }
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 32px 20px 56px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .title {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 4px;
+            max-width: 780px;
+        }
+        .nav {
+            display: flex;
+            gap: 10px;
+        }
+        .nav a {
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #0b1221;
+            color: var(--text);
+            transition: all 0.2s ease;
+        }
+        .nav a:hover { border-color: var(--accent); color: #fff; }
+        .hero {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 18px;
+            margin-bottom: 16px;
+        }
+        .card {
+            position: relative;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+            backdrop-filter: blur(8px);
+        }
+        .card h3 { margin: 0 0 10px; font-size: 18px; }
+        .muted { color: var(--muted); font-size: 13px; line-height: 1.6; }
+        .stat {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 8px 0 2px;
+        }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; color: #d1d5db; }
+        input, button {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: #0b1221;
+            color: var(--text);
+            font-size: 15px;
+        }
+        input:focus { outline: 1px solid var(--accent); }
+        button {
+            background: linear-gradient(135deg, #10b981, #22d3ee);
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.2s;
+            box-shadow: 0 10px 30px rgba(34,211,238,0.25);
+        }
+        button:hover { transform: translateY(-1px); }
+        .result {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: rgba(16,185,129,0.12);
+            border: 1px solid rgba(16,185,129,0.35);
+        }
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .badge {
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #0b1221;
+            border: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(34,211,238,0.12);
+            border: 1px solid rgba(34,211,238,0.3);
+            color: #8be9ff;
+            font-size: 13px;
+        }
+        .section-title { margin: 18px 0 10px; font-weight: 700; }
+        .footer {
+            margin-top: 28px;
+            color: var(--muted);
+            font-size: 13px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div>
+            <div class="title">🚗 Prediksi Kategori Harga Mobil</div>
+            <div class="subtitle">Aplikasi inferensi cepat berbasis GaussianNB dengan Price yang diskalakan (MinMaxScaler). Label 1 = harga di atas median dataset.</div>
+        </div>
+        <div class="nav">
+            <a href="/">Prediksi</a>
+            <a href="/visualisasi">Visualisasi</a>
+        </div>
+    </div>
+
+    <div class="hero">
+        <div class="card" style="border: 1px solid rgba(34,211,238,0.35);">
+            <div class="pill" style="margin-bottom:10px;">Live Inference • Real-time</div>
+            <h3>Masukkan Harga</h3>
+            <p class="muted">Harga mentah akan dikonversi ke skala 0–1, lalu diprediksi sebagai Harga Tinggi (1) atau Harga Rendah (0).</p>
+            <form method="POST" style="margin-top:12px;">
+                <div class="form-group">
+                    <label>Harga (Price)</label>
+                    <input type="number" name="price" required min="0" step="1000" placeholder="Contoh: 500000">
+                </div>
+                <button type="submit">Prediksi</button>
+            </form>
+            {% if prediction %}
+            <div class="result">
+                <strong>Hasil:</strong> {{ prediction }}<br>
+                {% if proba is not none %}
+                Prob Harga Rendah (0): {{ "%.4f"|format(proba[0]) }}<br>
+                Prob Harga Tinggi (1): {{ "%.4f"|format(proba[1]) }}
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h3>Tentang Model</h3>
+            <div class="stat">Gaussian Naive Bayes</div>
+            <p class="muted">
+                Pipeline: MinMaxScaler pada Price → GaussianNB. Label HighPrice ditentukan oleh median harga dataset (threshold = median).
+            </p>
+            <div class="badges">
+                <span class="badge">Fitur: Price_scaled</span>
+                <span class="badge">Label: HighPrice</span>
+                <span class="badge">Threshold: median</span>
+                <span class="badge">Algoritma: GNB</span>
+            </div>
+            <div class="section-title">Statistik Dataset</div>
+            <div class="stat">{{ "{:,}".format(total_data) }}</div>
+            <div class="muted">Total baris</div>
+            <div style="height:8px;"></div>
+            <div class="stat">{{ "{:,}".format(median_price) }}</div>
+            <div class="muted">Median Price (batas High/Low)</div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+        <h3>Kenapa fitur Price saja?</h3>
+        <p class="muted">
+            Contoh sederhana ini memakai satu fitur terkuat (Price) agar inference sangat cepat dan UI minimal. Anda bisa memperluas dengan fitur lain (Year, Kilometer, dsb.) lalu retrain model dan menyesuaikan form input.
+        </p>
+    </div>
+
+    <div class="footer">Butuh penyesuaian fitur atau tampilan lain? Beri tahu saya.</div>
+</div>
+
+</body>
+</html>

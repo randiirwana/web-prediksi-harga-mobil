@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Visualisasi Dataset Mobil</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg: #050915;
+            --surface: rgba(15, 23, 42, 0.65);
+            --card: rgba(17, 24, 39, 0.75);
+            --text: #e5e7eb;
+            --muted: #94a3b8;
+            --accent: #10b981;
+            --border: #1f2937;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 20% 20%, #0b1430 0%, #050915 50%, #04060f 100%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 32px 20px 56px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .title { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+        .subtitle { color: var(--muted); font-size: 14px; margin-top: 4px; max-width: 760px; }
+        .nav { display: flex; gap: 12px; }
+        .nav a {
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #0b1221;
+            color: var(--text);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .nav a:hover { border-color: var(--accent); color: #fff; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 16px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+            backdrop-filter: blur(8px);
+        }
+        .card h3 { margin: 0 0 8px; font-size: 17px; }
+        .muted { color: var(--muted); font-size: 13px; line-height: 1.5; }
+        canvas { width: 100% !important; height: 320px !important; }
+        .footer { margin-top: 28px; color: var(--muted); font-size: 13px; text-align: center; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <div class="title">📊 Visualisasi Dataset Mobil</div>
+            <div class="subtitle">Distribusi harga, tahun rilis, dan sebaran Kilometer untuk memahami pola data.</div>
+        </div>
+        <div class="nav">
+            <a href="/">Prediksi</a>
+            <a href="/visualisasi">Visualisasi</a>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h3>Distribusi Harga</h3>
+            <p class="muted">Histogram 10 bin harga mobil.</p>
+            <canvas id="priceChart"></canvas>
+        </div>
+        <div class="card">
+            <h3>Distribusi Tahun</h3>
+            <p class="muted">Jumlah unit per tahun rilis.</p>
+            <canvas id="yearChart"></canvas>
+        </div>
+        <div class="card">
+            <h3>Sebaran Harga vs Kilometer</h3>
+            <p class="muted">Sampel 200 data untuk melihat pola harga terhadap jarak tempuh.</p>
+            <canvas id="scatterChart"></canvas>
+        </div>
+    </div>
+
+    <div class="footer">
+        Total data: {{ "{:,}".format(total_data) }} | Median Price: {{ "{:,}".format(median_price) }}
+    </div>
+</div>
+
+<script>
+    const priceLabels = {{ price_labels|tojson }};
+    const priceCounts = {{ price_counts|tojson }};
+    const yearLabels = {{ year_labels|tojson }};
+    const yearValues = {{ year_values|tojson }};
+    const scatterPrice = {{ scatter_price|tojson }};
+    const scatterKm = {{ scatter_km|tojson }};
+
+    new Chart(document.getElementById('priceChart'), {
+        type: 'bar',
+        data: {
+            labels: priceLabels,
+            datasets: [{
+                label: 'Jumlah',
+                data: priceCounts,
+                backgroundColor: 'rgba(16, 185, 129, 0.6)',
+                borderColor: 'rgba(16, 185, 129, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: { x: { ticks: { color: '#cbd5e1', maxRotation: 45, minRotation: 45 } }, y: { ticks: { color: '#cbd5e1' } } }
+        }
+    });
+
+    new Chart(document.getElementById('yearChart'), {
+        type: 'bar',
+        data: {
+            labels: yearLabels,
+            datasets: [{
+                label: 'Unit',
+                data: yearValues,
+                backgroundColor: 'rgba(14, 165, 233, 0.6)',
+                borderColor: 'rgba(14, 165, 233, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: { x: { ticks: { color: '#cbd5e1' } }, y: { ticks: { color: '#cbd5e1' } } }
+        }
+    });
+
+    const scatterData = scatterPrice.map((p, i) => ({x: scatterKm[i], y: p}));
+    new Chart(document.getElementById('scatterChart'), {
+        type: 'scatter',
+        data: {
+            datasets: [{
+                label: 'Price vs Kilometer',
+                data: scatterData,
+                backgroundColor: 'rgba(244, 114, 182, 0.7)',
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { title: { display: true, text: 'Kilometer', color: '#cbd5e1' }, ticks: { color: '#cbd5e1' } },
+                y: { title: { display: true, text: 'Price', color: '#cbd5e1' }, ticks: { color: '#cbd5e1' } }
+            }
+        }
+    });
+</script>
+</body>
+</html>
+
